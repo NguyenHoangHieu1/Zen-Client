@@ -27,7 +27,7 @@ import { useToggleLike } from "@/apis/Post/useCreateLike";
 import { UserId } from "@/Types/User";
 type props = {
   post: ztPost;
-  setPosts: React.Dispatch<React.SetStateAction<ztPost[]>>
+  setPosts: React.Dispatch<React.SetStateAction<ztPost[]>>;
 };
 
 export const Post = React.memo((props: props) => {
@@ -41,17 +41,17 @@ export const Post = React.memo((props: props) => {
   }, []);
   const { toast } = useToast();
   const [isLiked, setIsLiked] = useState(
-    props.post.isLiked ? props.post.isLiked : false
+    props.post.isLiked ? props.post.isLiked : false,
   );
   const [openImage, setOpenImage] = useState(-1);
   const [reportDialog, setReportDialog] = useState(false);
   const [likes, setLikes] = useState(props.post.likes);
   const [loadMoreComments, setLoadMoreComments] = useState("");
   const [comments, setComments] = useState<ztCommentType[]>(
-    props.post.comments
+    props.post.comments,
   );
   const [isOpenComments, setIsOpenComments] = useState(
-    props.post.comments.length > 0
+    props.post.comments.length > 0,
   );
   const toggleLikeMutation = useToggleLike();
   const { error: commentsIsError, refetch: commentsRefetch } = useQuery({
@@ -76,7 +76,7 @@ export const Post = React.memo((props: props) => {
     (comment: ztCommentType) => {
       setComments((oldComments) => [comment, ...oldComments]);
     },
-    [setComments]
+    [setComments],
   );
 
   const mutateLike = useCallback(() => {
@@ -129,18 +129,20 @@ export const Post = React.memo((props: props) => {
 
   const toggleReportDialog = useCallback(
     () => setReportDialog((oldBool) => !oldBool),
-    [reportDialog]
+    [reportDialog],
   );
 
-  const deletePost = useCallback(async (postId: PostId) => {
-    const result = await api.delete<ztPost>(`posts/${postId}`)
-    if (result.data._id) {
-      props.setPosts((posts) => {
-        return posts.filter(post => post._id !== postId)
-      })
-    }
-  }, [props.post])
-
+  const deletePost = useCallback(
+    async (postId: PostId) => {
+      const result = await api.delete<ztPost>(`posts/${postId}`);
+      if (result.data._id) {
+        props.setPosts((posts) => {
+          return posts.filter((post) => post._id !== postId);
+        });
+      }
+    },
+    [props.post],
+  );
 
   if (commentsIsError) {
     return <h1>Something went wrong</h1>;
@@ -201,7 +203,12 @@ export const Post = React.memo((props: props) => {
             </div>
           </div>
           <div>
-            <DropDownMenuPost userPostId={props.post.userId} onDeletePost={deletePost} postId={props.post._id} toggleReportDialog={toggleReportDialog} />
+            <DropDownMenuPost
+              userPostId={props.post.userId}
+              onDeletePost={deletePost}
+              postId={props.post._id}
+              toggleReportDialog={toggleReportDialog}
+            />
             <ReportPostDialog
               userId={props.post.userId as UserId}
               toggleReportDialog={toggleReportDialog}
@@ -244,15 +251,22 @@ export const Post = React.memo((props: props) => {
               </button>
             ))}
           </div>
-          {
-            props.post.files.length > 0 &&
+          {props.post.files.length > 0 && (
             <div className="mt-5 border-black border-2 p-5">
               <h1 className="font-bold text-xl mb-5">File to download:</h1>
               {props.post.files.map((file, index) => {
-                return <a key={index} className="border-2 border-gray-200 p-2 rounded-lg" href={`http://localhost:3001/uploads/${file}`}>{file}</a>
+                return (
+                  <a
+                    key={index}
+                    className="border-2 border-gray-200 p-2 rounded-lg"
+                    href={`${process.env.NEXT_PUBLIC_SERVER_URL_UPLOADS}${file}`}
+                  >
+                    {file}
+                  </a>
+                );
               })}
             </div>
-          }
+          )}
         </CardContent>
         <CardFooter className="block ">
           <div className="flex gap-2 mb-3">
